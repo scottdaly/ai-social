@@ -1,0 +1,5 @@
+# deps
+node_modules/
+
+# SQLite database
+/data.sqlite
