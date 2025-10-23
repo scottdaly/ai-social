@@ -1,1 +1,64 @@
 @import "tailwindcss";
+
+/* Theme tokens and semantic utilities */
+@layer base {
+  :root {
+    /* Zinc-based light palette */
+    --background: #fafafa; /* zinc-50 */
+    --foreground: #18181b; /* zinc-900 */
+    --card: #ffffff;
+    --card-foreground: #18181b;
+    --muted: #f4f4f5; /* zinc-100 */
+    --muted-foreground: #52525b; /* zinc-600 */
+    --border: #e4e4e7; /* zinc-200 */
+    --primary: #2563eb; /* blue-600 */
+    --primary-foreground: #ffffff;
+  }
+
+  [data-theme="dark"] {
+    /* Zinc-based dark palette */
+    --background: #0a0a0a; /* zinc-950 */
+    --foreground: #e4e4e7; /* zinc-200 */
+    --card: #18181b; /* zinc-900 */
+    --card-foreground: #e4e4e7;
+    --muted: #27272a; /* zinc-800 */
+    --muted-foreground: #a1a1aa; /* zinc-400 */
+    --border: #27272a; /* zinc-800 */
+    --primary: #3b82f6; /* blue-500 */
+    --primary-foreground: #ffffff;
+  }
+}
+
+@layer utilities {
+  .bg-background { background-color: var(--background) }
+  .text-foreground { color: var(--foreground) }
+  .bg-card { background-color: var(--card) }
+  .text-card-foreground { color: var(--card-foreground) }
+  .bg-muted { background-color: var(--muted) }
+  .text-muted-foreground { color: var(--muted-foreground) }
+  .border-border { border-color: var(--border) }
+
+  /* Buttons */
+  .btn { padding: 0.5rem 0.875rem; border-radius: 0.5rem; font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); transition: filter 120ms ease, opacity 120ms ease }
+  .btn-lg { padding: 0.625rem 1rem; font-size: .95rem }
+  .btn-primary { background-color: var(--primary); color: var(--primary-foreground) }
+  .btn-primary:hover { filter: brightness(0.95) }
+
+  /* Placeholder tone */
+  .placeholder-muted::placeholder { color: var(--muted-foreground); opacity: .7 }
+
+  /* Like animation */
+  @keyframes like-pop {
+    0% { transform: scale(1) }
+    50% { transform: scale(1.3) }
+    100% { transform: scale(1) }
+  }
+  .like-pop { animation: like-pop 200ms ease-out }
+
+  @keyframes count-bump {
+    0% { transform: translateY(0) scale(1); opacity: 1 }
+    40% { transform: translateY(-2px) scale(1.15); opacity: 1 }
+    100% { transform: translateY(0) scale(1); opacity: 1 }
+  }
+  .count-bump { display: inline-block; animation: count-bump 220ms ease-out }
+}

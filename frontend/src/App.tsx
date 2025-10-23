@@ -3,8 +3,9 @@ import { AuthProvider, useAuth } from './contexts/auth'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import Login from './pages/Login'
-import Dashboard from './pages/Dashboard'
 import AccountSettings from './pages/AccountSettings'
+import Profile from './pages/Profile'
+import ErrorBoundary from './components/ErrorBoundary'
 
 function Protected({ children }: { children: React.ReactNode }) {
   const { user } = useAuth()
@@ -16,18 +17,20 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <div className="min-h-screen bg-gray-50">
+        <ErrorBoundary>
+        <div className="min-h-screen bg-background text-foreground">
           <Navbar />
           <main>
-            <Routes>
-              <Route path="/" element={<Home/>} />
-              <Route path="/login" element={<Login/>} />
-              <Route path="/dashboard" element={<Protected><Dashboard/></Protected>} />
+              <Routes>
+                <Route path="/" element={<Home/>} />
+                <Route path="/login" element={<Login/>} />
               <Route path="/settings" element={<Protected><AccountSettings/></Protected>} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </main>
-        </div>
+              <Route path="/profile" element={<Protected><Profile/></Protected>} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </main>
+          </div>
+        </ErrorBoundary>
       </BrowserRouter>
     </AuthProvider>
   )

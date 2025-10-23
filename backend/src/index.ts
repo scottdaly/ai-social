@@ -1,24 +1,44 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-import { Database } from 'bun:sqlite'
+
+import { registerLlmRoutes } from './routes/llm'
+import { registerAuthRoutes } from './routes/auth'
+import { registerUploadRoutes } from './routes/upload'
+import { registerDebugRoutes } from './routes/debug'
+import { rateLimit } from './middleware/rateLimit'
 
 const app = new Hono()
-app.use('*', cors())
+// Restrictive CORS aligned with FRONTEND_ORIGIN
+const FRONTEND_ORIGIN = Bun.env.FRONTEND_ORIGIN || 'http://localhost:5173'
+app.use('*', cors({
+  origin: (origin) => {
+    if (!origin) return FRONTEND_ORIGIN
+    return origin === FRONTEND_ORIGIN ? origin : ''
+  },
+  credentials: true,
+  allowMethods: ['GET','POST','OPTIONS'],
+  allowHeaders: ['Content-Type','X-CSRF-Nonce','X-CSRF-Token'],
+}))
 
-const db = new Database('data.sqlite')
-db.run('CREATE TABLE IF NOT EXISTS todos (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0)')
+app.get('/api/health', (c) => {
+  const provider = (
+    Bun.env.LLM_PROVIDER ||
+    (Bun.env.OPENAI_API_KEY ? 'openai' : (Bun.env.GEMINI_API_KEY ? 'gemini' : 'mock'))
+  ).toLowerCase()
+  return c.json({ ok: true, provider, uptime: process.uptime() })
+})
 
-app.get('/api/health', (c) => c.json({ ok: true }))
-app.get('/api/todos', (c) => {
-  const rows = db.query('SELECT id, title, done FROM todos ORDER BY id DESC').all()
-  return c.json(rows)
-})
-app.post('/api/todos', async (c) => {
-  const body = await c.req.json().catch(() => null)
-  const title = body?.title?.toString().trim()
-  if (!title) return c.json({ error: 'title required' }, 400)
-  db.query('INSERT INTO todos (title, done) VALUES (?, 0)').run(title)
-  return c.json({ ok: true }, 201)
-})
+// LLM-simulated API
+app.use('/api/llm/*', rateLimit({ windowMs: Number(Bun.env.RL_WINDOW_MS || 60_000), max: Number(Bun.env.RL_MAX || 60) }))
+registerLlmRoutes(app)
+
+// Auth (Google OAuth + sessions)
+registerAuthRoutes(app)
+
+// Uploads (R2 integration)
+registerUploadRoutes(app)
+
+// Debug-only routes (whoami, sessions)
+registerDebugRoutes(app)
 
 export default app

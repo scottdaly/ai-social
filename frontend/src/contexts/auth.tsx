@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { apiFetch } from '../http'
 
-type User = { id: string; email: string } | null
+type User = { id: string; email: string; avatarUrl?: string | null } | null
 type AuthContextType = {
   user: User
   refresh: () => Promise<void>

@@ -32,14 +32,14 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md' }:
   return ReactDOM.createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className={"relative bg-white rounded-lg shadow-lg w-full " + sizeClasses[size] + " mx-4"}>
+      <div className={"relative bg-card text-card-foreground border border-border rounded-lg shadow-lg w-full " + sizeClasses[size] + " mx-4"}>
         {title && (
-          <header className="px-6 py-4 border-b text-lg font-semibold flex justify-between items-center">
+          <header className="px-6 py-4 border-b border-border text-lg font-semibold flex justify-between items-center">
             <span>{title}</span>
             <button
               onClick={onClose}
               aria-label="Close"
-              className="text-gray-500 hover:text-gray-700 focus:outline-none"
+              className="text-muted-foreground hover:text-foreground focus:outline-none"
             >
               ×
             </button>
